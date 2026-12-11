@@ -97,7 +97,14 @@ if [[ -n "${CVE}" ]]; then
 fi
 
 if [[ -n "${GHSA}" ]]; then
-  LINKS+=$'\n'"* https://github.com/advisories/${GHSA}"
+  # A GHSA identifier may point to a global advisory at https://github.com/advisories/${GHSA},
+  # or to a repository advisory at https://github.com/${ORG}/${REPO}/security/advisories/${GHSA},
+  # or both. There's no API to lookup the repository advisory URL: https://github.com/orgs/community/discussions/181073
+  LINK="https://github.com/advisories/${GHSA}"
+  RESPONSE_CODE=$( curl -s --head -o /dev/null -w '%{response_code}' "$LINK" )
+  if [[ "$RESPONSE_CODE" == "200" ]]; then
+    LINKS+=$'\n'"* $LINK"
+  fi
 fi
 
 # ------------------------------------------------------------
